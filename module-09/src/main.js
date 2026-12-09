@@ -16,7 +16,7 @@ const datePicker = flatpickr(dateInputEl, {
   minDate: 'today',
 });
 
-renderEvents();
+renderEvents(events);
 
 formEl.addEventListener('submit', handleFormSubmit);
 eventListEl.addEventListener('click', handleDeleteClick);
@@ -24,8 +24,12 @@ eventListEl.addEventListener('click', handleDeleteClick);
 function handleFormSubmit(event) {
   event.preventDefault();
 
-  const title = event.currentTarget.elements.title.value.trim();
-  const date = event.currentTarget.elements.date.value;
+  const formData = new FormData(event.currentTarget)
+  const title = formData.get('title').trim();
+  const date = formData.get('date');
+
+  // const title = event.currentTarget.elements.title.value.trim();
+  // const date = event.currentTarget.elements.date.value;
 
   if (title === '' || date === '') {
     alert('Заповніть назву та виберіть дату події');
@@ -40,7 +44,7 @@ function handleFormSubmit(event) {
 
   events.push(newEvent);
   saveEvents(STORAGE_KEY, events);
-  renderEvents();
+  renderEvents(events);
 
   event.currentTarget.reset();
   datePicker.clear();
@@ -55,10 +59,10 @@ function handleDeleteClick(event) {
   events = events.filter(item => item.id !== eventId);
 
   saveEvents(STORAGE_KEY, events);
-  renderEvents();
+  renderEvents(events);
 }
 
-function renderEvents() {
+function renderEvents(events) {
   eventListEl.innerHTML = createEventsMarkup(events);
 }
 
